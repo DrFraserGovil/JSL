@@ -37,6 +37,8 @@ namespace JSL::IO
 		Directories.clear();
 		Files.clear();
 		Others.clear();
+		Unreadable.clear();
+		MetaData.clear();
 	}
 
 	void Directory::Rescan(bool recursive)
@@ -58,6 +60,15 @@ namespace JSL::IO
 
 	void Directory::InternalScan(size_t depth, size_t maxDepth, std::optional<std::regex> excluder)
 	{
+		// a subdirectory which can't be inspected (where the parent's listing gave its type, but the parent can't be entered): record it,
+		// rather than letting the checks below throw and fail the whole scan
+		std::error_code statusError;
+		auto ownStatus = fs::status(Path, statusError);
+		if (depth > 0 && statusError && ownStatus.type() != fs::file_type::not_found)
+		{
+			Unreadable.insert(Path);
+			return;
+		}
 		if (!fs::exists(Path))
 		{
 			JSL::internal::LibraryError("Bad Directory", JSL_LOCATION) << Path.string() << " does not exist at the specified location (" << fs::current_path() << ")";
@@ -70,11 +81,15 @@ namespace JSL::IO
 		std::error_code ec;
 		std::error_code ec2;
 		std::filesystem::directory_iterator it(Path, ec);
+		if (ec)
+		{
+			// the contents can't be listed: an empty listing would be indistinguishable from an empty directory
+			Unreadable.insert(Path);
+			return;
+		}
 		for (const auto &element : it)
 		{
 			auto entry = element.path();
-			auto relpath = fs::relative(element, Path, ec).generic_string(); // we use the relpath for
-			if (ec) continue;
 			bool blacklisted = false;
 			if (excluder)
 			{
@@ -88,7 +103,11 @@ namespace JSL::IO
 			if (!blacklisted)
 			{
 				auto status = element.symlink_status(ec);
-				if (ec) continue;
+				if (ec)
+				{
+					Unreadable.insert(entry);
+					continue;
+				}
 
 				if (fs::is_regular_file(status))
 				{
@@ -97,7 +116,7 @@ namespace JSL::IO
 					auto mtime = element.last_write_time(ec2);
 					if (ec || ec2)
 					{
-						Others.insert(entry);
+						Unreadable.insert(entry);
 						continue;
 					}
 					MetaData.insert({entry, mtime, size});
@@ -188,6 +207,20 @@ namespace JSL::IO
 			for (auto &dir : Directories)
 			{
 				out.merge(dir.ListOthers(useRecursion));
+			}
+		}
+		return out;
+	}
+
+	std::set<std::filesystem::path> Directory::ListUnreadable(bool useRecursion) const
+	{
+		auto out = Unreadable;
+
+		if (IsRecursive && useRecursion)
+		{
+			for (auto &dir : Directories)
+			{
+				out.merge(dir.ListUnreadable(useRecursion));
 			}
 		}
 		return out;

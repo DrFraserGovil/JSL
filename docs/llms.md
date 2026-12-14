@@ -175,6 +175,7 @@ Namespace: `JSL::IO`
     - `std::set< std::filesystem::path > Files` — A list of files for which std::filesystem::is_regular_file returned true.
     - `std::set< FileMetadata > MetaData`
     - `std::set< std::filesystem::path > Others` — A list of objects which are neither directories or regular files.
+    - `std::set< std::filesystem::path > Unreadable` — A list of objects which were found but could not be inspected, usually for lack of permissions.
     - `static Directory Snapshot(const std::filesystem::path &target, bool recursive=false)` — Construct a Directory object representing a snapshot of the current contents of a directory.
     - `static Directory Snapshot(const std::filesystem::path &target, size_t maxDepth)` — Constructs a Directory object representing a snapshot of a single directory and all its contents, automatically recursing up to a specified limit.
     - `static Directory Snapshot(const std::filesystem::path &target, std::regex excludePattern, size_t maxDepth=-1)` — Constructs a Directory object representing a snapshot of a single directory and all its contents, automatically recursing up to a specified limit, and ignoring specified files.
@@ -191,6 +192,7 @@ Namespace: `JSL::IO`
     - `std::set<FileMetadata> ListMetadata(bool useRecursion=true) const` — Get a list of the file-metadata within the current snapshot.
     - `std::set<std::filesystem::path> ListAll(bool useRecursion=true) const` — Get a list of all filesystem objects within the current snapshot.
     - `std::set<std::filesystem::path> ListOthers(bool useRecursion=true) const`
+    - `std::set<std::filesystem::path> ListUnreadable(bool useRecursion=true) const` — Get a list of the objects which could not be inspected within the current snapshot (see Unreadable)
     - `std::set<std::filesystem::path> ListDirs(bool useRecursion=true) const` — Get a list of all directories within the current snapshot.
     - `std::set<std::filesystem::path> MatchFiles(std::regex matchPattern) const` — Get a list of files matching the specified regex pattern.
     - `template<class T> requires std::convertible_to<T, std::string> std::set<std::filesystem::path> MatchFiles(T matchPattern) const` — Get a list of files matching the specified regex pattern.

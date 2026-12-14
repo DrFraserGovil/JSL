@@ -6,6 +6,9 @@
 #include <catch2/catch_test_macros.hpp>
 #include <filesystem>
 #include <fstream>
+#if !defined(_WIN32) && !defined(_WIN64)
+#include <unistd.h>
+#endif
 TEST_CASE("Reads files correctly", "[file][io][input]")
 {
 	MockFile F;
@@ -215,6 +218,97 @@ TEST_CASE("File System Utilities: listFiles and Globbing", "[files][io][system]"
 	}
 
 	// 2. Cleanup
+	fs::remove_all(sandbox);
+}
+
+#if !defined(_WIN32) && !defined(_WIN64)
+TEST_CASE("File System Utilities: Unreadable Directories", "[files][io][system]")
+{
+	if (geteuid() == 0)
+	{
+		SKIP("Permissions do not restrict the root user");
+	}
+	fs::path sandbox = fs::temp_directory_path() / "JSL_unreadable_sandbox";
+	fs::remove_all(sandbox);
+	fs::create_directories(sandbox / "unlistable");
+	fs::create_directories(sandbox / "unenterable/inner");
+	create_dummy_file(sandbox / "visible.txt");
+	create_dummy_file(sandbox / "unlistable/hidden.txt");
+	create_dummy_file(sandbox / "unenterable/hidden.txt");
+	fs::create_symlink(sandbox / "visible.txt", sandbox / "link.txt");
+
+	// permissions are restored before the checks, so a failure can't leave the sandbox impossible to remove
+	auto lock = [&](const fs::path &folder, fs::perms permission, bool locked) {
+		fs::permissions(folder, permission, locked ? fs::perm_options::remove : fs::perm_options::add);
+	};
+	lock(sandbox / "unlistable", fs::perms::owner_read, true);
+	lock(sandbox / "unenterable", fs::perms::owner_exec, true);
+	auto snapshot = JSL::IO::Directory::Snapshot(sandbox, true);
+	auto shallow = JSL::IO::Directory::Snapshot(sandbox, false);
+	lock(sandbox / "unlistable", fs::perms::owner_read, false);
+	lock(sandbox / "unenterable", fs::perms::owner_exec, false);
+
+	SECTION("Unreadable objects are recorded, not silently dropped")
+	{
+		auto unreadable = snapshot.ListUnreadable();
+		REQUIRE(unreadable.contains(sandbox / "unlistable"));
+		REQUIRE(unreadable.contains(sandbox / "unenterable/hidden.txt"));
+		REQUIRE(unreadable.contains(sandbox / "unenterable/inner"));
+		REQUIRE(unreadable.size() == 3);
+	}
+
+	SECTION("Unreadable objects are not mistaken for files or others")
+	{
+		auto files = snapshot.ListFiles(true, true);
+		REQUIRE(files.contains(sandbox / "visible.txt"));
+		REQUIRE_FALSE(files.contains(sandbox / "unlistable/hidden.txt"));
+		REQUIRE_FALSE(files.contains(sandbox / "unenterable/hidden.txt"));
+		REQUIRE(snapshot.ListOthers() == std::set<fs::path>{sandbox / "link.txt"});
+	}
+
+	SECTION("Readable directories are still listed")
+	{
+		auto dirs = snapshot.ListDirs();
+		REQUIRE(dirs.contains(sandbox / "unlistable"));
+		REQUIRE(dirs.contains(sandbox / "unenterable"));
+	}
+
+	SECTION("Non-recursive snapshots do not look inside subdirectories")
+	{
+		REQUIRE(shallow.ListUnreadable().empty());
+	}
+
+	SECTION("Rescanning a readable directory clears the record")
+	{
+		snapshot.Rescan(true);
+		REQUIRE(snapshot.ListUnreadable().empty());
+		REQUIRE(snapshot.ListFiles().contains(sandbox / "unenterable/hidden.txt"));
+	}
+
+	fs::remove_all(sandbox);
+}
+#endif
+
+TEST_CASE("File System Utilities: Rescan refreshes metadata", "[files][io][system]")
+{
+	fs::path sandbox = fs::temp_directory_path() / "JSL_rescan_sandbox";
+	fs::remove_all(sandbox);
+	fs::create_directories(sandbox);
+	create_dummy_file(sandbox / "deleted.txt");
+	std::ofstream(sandbox / "changed.txt") << "short";
+
+	auto snapshot = JSL::IO::Directory::Snapshot(sandbox, true);
+	REQUIRE(snapshot.ListMetadata().size() == 2);
+
+	fs::remove(sandbox / "deleted.txt");
+	std::ofstream(sandbox / "changed.txt") << "a considerably longer line of text";
+	snapshot.Rescan(true);
+
+	auto metadata = snapshot.ListMetadata();
+	REQUIRE(metadata.size() == 1);
+	REQUIRE(metadata.begin()->Path == sandbox / "changed.txt");
+	REQUIRE(metadata.begin()->Size == fs::file_size(sandbox / "changed.txt"));
+
 	fs::remove_all(sandbox);
 }
 

@@ -115,6 +115,10 @@ namespace JSL::IO
 		//! @details These will usually be symlinks, socketfiles etc; and can be quieried with ``std::filesystem::file_type``. They are kept separate on the assumption that most users don't want them muddying the water.
 		std::set<std::filesystem::path> Others;
 
+		//! @brief A list of objects which were found but could not be inspected, usually for lack of permissions
+		//! @details An object whose type, size or modification time could not be read (as for everything inside a directory without its execute permission) is recorded here rather than in Files, Directories or Others. A directory whose contents could not be listed (one without its read permission, or which could not be entered) records its own Path here, so a Directory may hold its own Path. These are kept separate so that something which could not be read is never mistaken for something which is not there.
+		std::set<std::filesystem::path> Unreadable;
+
 		/*!
 		 * @brief Get a list of the file-object within the current snapshot
 		 * @param useRecursion If true (and the object was initialised recursively), it lists all files within the tree, if false, only outputs files within the top level.
@@ -136,6 +140,13 @@ namespace JSL::IO
 		std::set<std::filesystem::path> ListAll(bool useRecursion = true) const;
 
 		std::set<std::filesystem::path> ListOthers(bool useRecursion = true) const;
+
+		/*!
+		 * @brief Get a list of the objects which could not be inspected within the current snapshot (see Unreadable)
+		 * @param useRecursion If true (and the object was initialised recursively), it lists all such objects within the tree, if false, only those at the top level (including the calling object's own Path, if its contents could not be listed).
+		 * @return A set of filepaths of all objects which could not be inspected at the time of the last scan
+		 */
+		std::set<std::filesystem::path> ListUnreadable(bool useRecursion = true) const;
 
 		/*!
 		 * @brief Get a list of all directories within the current snapshot

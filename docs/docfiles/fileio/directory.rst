@@ -17,6 +17,13 @@ Each ``IO::Directory`` instance represents a snapshot of the filesystem, taken a
 
 The ``Rescan()`` method updates the snapshot (at the cost of invalidating all pointers and references to previous contents).
 
+Unreadable Objects
++++++++++++++++++++
+
+Anything the scan finds but cannot inspect (usually for lack of permissions) is recorded in ``Unreadable``, listed by ``ListUnreadable()``, rather than being dropped. A directory without its read permission cannot be listed, so it records its own path; inside a directory without its execute permission, nothing's type, size or modification time can be read, so each of its contents is recorded instead (including any subdirectories, which are then not scanned). Without this, a locked directory would be indistinguishable from an empty one.
+
+Unreadable objects never appear in ``Files`` or ``Others``. A readable directory still appears in ``Directories`` even if its own contents could not be listed.
+
 Globs & Regular Expressions
 ++++++++++++++++++++++++++++
 
