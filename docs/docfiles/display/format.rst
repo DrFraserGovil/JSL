@@ -20,7 +20,7 @@ Sequence Functions
 	:icon: italic
 
 	.. jsl-meta::
-		:file: Display/ANSI_Codes.h
+		:file: Display/Format.h
 		:namespace: JSL::Display::Display::Format
 
 	.. doxygenfunction:: JSL::Display::Bold
@@ -35,7 +35,7 @@ Sequence Functions
 	:icon: paintbrush
 
 	.. jsl-meta::
-		:file: Display/ANSI_Codes.h
+		:file: Display/Format.h
 		:namespace: JSL::Display::Display::Format
 
 	.. cpp:function:: Command JSL::Display::COLNAME(bool targetBackgroundCol = false)
@@ -75,7 +75,7 @@ Sequence Functions
 	Each 'style' command can be disabled by passing the same command with the ``false`` argument (``Bold(false)`` disables boldface, for example). We also provide the following functions:
 
 	.. jsl-meta::
-		:file: Display/ANSI_Codes.h
+		:file: Display/Format.h
 		:namespace: JSL::Display::Format
 
 	.. doxygenfunction:: JSL::Display::ResetAll

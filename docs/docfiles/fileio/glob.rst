@@ -34,7 +34,7 @@ The Functions
 
 .. jsl:: JSL::IO::makeGlob
 	:command: doxygenfunction
-	:file: FileIO/glob.h
+	:file: IO/Glob.h
 
 .. doxygenfunction:: JSL::IO::globToRegex
 

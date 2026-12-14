@@ -9,14 +9,14 @@ Making Directories
 ++++++++++++++++++++
 
 .. jsl:: JSL::IO::mkdir
-	:file: FileIO/Filesystem.h
+	:file: IO/Filesystem.h
 	:command: doxygenfunction
 
 Removing Objects
 ++++++++++++++++++
 
 .. jsl:: JSL::IO::remove
-	:file: FileIO/Filesystem.h
+	:file: IO/Filesystem.h
 	:command: doxygenfunction
 
 .. doxygenfunction:: JSL::IO::removeDirectory

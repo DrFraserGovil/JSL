@@ -20,7 +20,7 @@ The Log::Config
 ----------------------
 
 .. jsl-class:: JSL::Log::Config
-	:file: JSL/Display/Log/Config.h
+	:file: Log/Config.h
 	:namespace: JSL::Log
 
 Log::Global()

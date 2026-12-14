@@ -24,4 +24,4 @@ Stopwatch & Timer
 -------------------
 
 .. jsl-class:: JSL::Time::Timer
-	:file: TIme/Timer.h
+	:file: Time/Timer.h

@@ -22,5 +22,5 @@ Search Results
 -----------------
 
 .. jsl:: JSL::Vector::SearchResult
-	:file: Vector/Search.h
+	:file: Vectors/Search.h
 	:command: doxygenstruct

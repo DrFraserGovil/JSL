@@ -38,4 +38,4 @@ The Directory Class
 ------------------------
 
 .. jsl-class:: JSL::IO::Directory
-	:file: FileIO/FileSystem.h
+	:file: IO/Directory.h

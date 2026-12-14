@@ -27,7 +27,7 @@ Trimming
 ----------------
 
 .. jsl-meta::
-	:file: Strings/Manipulate.h
+	:file: Strings/Trim.h
 	:namespace: JSL::String
 
 .. doxygenfunction:: JSL::String::trim_view(std::string_view sv)
@@ -38,7 +38,7 @@ Trimming (with Comments)
 ----------------------------
 
 .. jsl-meta::
-	:file: Strings/Manipulate.h
+	:file: Strings/Trim.h
 	:namespace: JSL::String
 
 .. doxygenfunction:: JSL::String::trim_view(std::string_view sv,std::string_view commentIndicator)
