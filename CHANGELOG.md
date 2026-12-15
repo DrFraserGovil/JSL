@@ -6,6 +6,23 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.html).
 
 
+## [3.7.0] 2026-12-14
+
+### Added
+
+* `IO::Directory` records objects it found but could not inspect (usually for lack of permissions) in a new `Unreadable` set, listed by `ListUnreadable()`, rather than silently dropping them
+    * A directory whose contents can't be listed (no read permission) records its own path; an object whose type, size or modification time can't be read (as for everything in a directory without its execute permission) records the object's path
+    * Callers can now tell a locked directory from an empty one
+
+### Changed
+
+* `IO::Directory` no longer files a regular file whose size or modification time can't be read under `Others`; it goes to `Unreadable`. `Others` keeps its documented meaning: objects which are neither regular files nor directories
+* Removed an unused `fs::relative` call from the directory scan, which made an extra filesystem query per entry and silently discarded every entry of a directory without its execute permission
+
+### Fixed
+
+* `IO::Directory::Rescan()` did not clear the previous scan's file metadata, so `ListMetadata()` kept listing files that had since been deleted, and kept the old size and modification time of files that had changed (entries are keyed on path, so the fresh one was discarded)
+
 ## [3.6.1] 2026-11-01
 
 * Fixed the Panopticon's pause-input test on Windows: the test's stdin redirection (`SetStdHandle`) is invisible to `std::cin`, so the test now reads the redirected stdin through the Win32 handle there (the input watcher's own route), and through `std::cin` elsewhere. The library itself is unchanged

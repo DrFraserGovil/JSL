@@ -23,6 +23,6 @@ For this reason it is often useful to retain 'string versions' of functions, eve
 
 .. jsl:: JSL::String::split_view
 	:command: doxygenfunction
-	:file: Strings/Manipulate.h
+	:file: Strings/Split.h
 
 .. doxygenfunction:: JSL::String::split

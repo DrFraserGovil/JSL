@@ -9,7 +9,7 @@ Functions
 +++++++++++++
 
 .. jsl:: JSL::IO::Pipe::IsPiped
-	:file: FileIO/pipedInput.h
+	:file: IO/PipedInput.h
 	:command: doxygenfunction
 
 .. doxygenfunction:: JSL::IO::Pipe::forLineIn

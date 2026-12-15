@@ -5,5 +5,5 @@ Contains
 
 
 .. jsl:: JSL::Vector::contains
-	:file: Vector/Search.h
+	:file: Vectors/Search.h
 	:command: doxygenfunction

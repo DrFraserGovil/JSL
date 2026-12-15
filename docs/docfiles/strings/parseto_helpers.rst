@@ -6,7 +6,7 @@ Parse Helper Functions
 
 .. jsl:: JSL::String::internal::checkErrors
 	:command: doxygenfunction
-	:file: String/ParseTo.h 
+	:file: Strings/ParseTo.h
 
 .. doxygenfunction:: JSL::String::internal::processInput
 

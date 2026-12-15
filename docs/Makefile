@@ -10,12 +10,16 @@ html:
 help:
 	@$(SPHINXBUILD) -M help "$(SOURCEDIR)" "$(BUILDDIR)" $(SPHINXOPTS) $(O)
 all:
+	@python3 generate_llms.py
 	@./visualiser/visualise
 	@make html
 	@doxygen doxy.config
 	@make html
 
-.PHONY: help Makefile
+llms:
+	@python3 generate_llms.py
+
+.PHONY: help Makefile llms
 
 # Catch-all target: route all unknown targets to Sphinx using the new
 # "make mode" option.  $(O) is meant as a shortcut for $(SPHINXOPTS).

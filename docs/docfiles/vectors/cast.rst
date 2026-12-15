@@ -8,7 +8,7 @@ Vector Casting is a generalisation of the ``static_cast`` interface, allowing th
 We have also integrated the :ref:`ParseTo <parseto>` and :ref:`MakeFrom <makestring>` functions, allowing these to be treated as mass-castings too. 
 
 .. jsl-meta::
-	:file: JSL/Vectors/Cast.H
+	:file: Vectors/Cast.h
 	:namespace: JSL/Vector
 
 .. have to manually document this as doxygen/sphinx don't like function overloads that only differ by their template signature!
